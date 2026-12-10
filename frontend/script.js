@@ -1,3 +1,32 @@
+// Load the shared header and footer, then run code that depends on them
+(function () {
+  function load(id, file) {
+    var el = document.getElementById(id);
+    if (!el) return Promise.resolve();
+    return fetch(file)
+      .then(function (r) { return r.text(); })
+      .then(function (html) { el.innerHTML = html; });
+  }
+
+  Promise.all([
+    load('site-header', 'partials/header.html'),
+    load('site-footer', 'partials/footer.html')
+  ]).then(function () {
+    // Highlight the link for the current page
+    var page = location.pathname.split('/').pop() || 'index.html';
+    document.querySelectorAll('#site-header .nav-link').forEach(function (a) {
+      if (a.getAttribute('href') === page) a.classList.add('active');
+    });
+
+    // Header shadow on scroll (runs only after the header exists)
+    var header = document.querySelector('.vz-header');
+    if (header) {
+      window.addEventListener('scroll', function () {
+        header.classList.toggle('is-scrolled', window.scrollY > 10);
+      }, { passive: true });
+    }
+  });
+})();
 // Header shadow on scroll
 $(function () {
   $(window).on('scroll', function () {
@@ -225,6 +254,56 @@ $(function () {
     }
 
     if (!document.querySelector('.vz-faq-q:not(.is-visible)')) {
+      window.removeEventListener('scroll', reveal);
+      window.removeEventListener('resize', reveal);
+    }
+  }
+
+  window.addEventListener('scroll', reveal, { passive: true });
+  window.addEventListener('resize', reveal);
+  reveal();
+})();
+// Why Vazhikatti: frame tilts toward the cursor (desktop only)
+(function () {
+  var wraps = document.querySelectorAll('.vz-why-img-wrap');
+  if (!wraps.length) return;
+
+  var canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!canHover || reduce) return;
+
+  wraps.forEach(function (wrap) {
+    wrap.addEventListener('mousemove', function (e) {
+      var rect = wrap.getBoundingClientRect();
+      var x = (e.clientX - rect.left) / rect.width;   // 0 to 1
+      var y = (e.clientY - rect.top) / rect.height;   // 0 to 1
+
+      var rotateY = (x - 0.5) * 14;   // left and right tilt
+      var rotateX = (0.5 - y) * 14;   // up and down tilt
+
+      wrap.style.transform =
+        'perspective(900px) rotateX(' + rotateX.toFixed(2) + 'deg) rotateY(' + rotateY.toFixed(2) + 'deg)';
+    });
+
+    wrap.addEventListener('mouseleave', function () {
+      wrap.style.transform = '';
+    });
+  });
+})();
+// Key Elements: reveal each zig-zag item as it scrolls into view
+(function () {
+  var items = document.querySelectorAll('.vz-zig-item');
+  if (!items.length) return;
+
+  function reveal() {
+    var vh = window.innerHeight;
+    for (var i = 0; i < items.length; i++) {
+      var rect = items[i].getBoundingClientRect();
+      if (rect.top < vh * 0.88 && rect.bottom > 0) {
+        items[i].classList.add('is-visible');
+      }
+    }
+    if (!document.querySelector('.vz-zig-item:not(.is-visible)')) {
       window.removeEventListener('scroll', reveal);
       window.removeEventListener('resize', reveal);
     }
