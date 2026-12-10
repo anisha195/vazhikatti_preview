@@ -153,3 +153,84 @@ $(function () {
 
   start();
 })();
+// FAQs: show the answer for the clicked question.
+// On phones and tablets the answer box moves under the tapped question.
+(function () {
+  var questions = document.querySelectorAll('.vz-faq-q');
+  var answerBox = document.querySelector('.vz-faq-answer');
+  var layout = document.querySelector('.vz-faq-layout');
+  if (!questions.length || !answerBox || !layout) return;
+
+  var mobile = window.matchMedia('(max-width: 991.98px)');
+
+  function placeBox(btn) {
+    if (mobile.matches) {
+      btn.insertAdjacentElement('afterend', answerBox);
+    } else {
+      layout.appendChild(answerBox);
+    }
+  }
+
+  questions.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var targetId = btn.getAttribute('data-faq');
+
+      questions.forEach(function (q) { q.classList.remove('is-active'); });
+      document.querySelectorAll('.vz-faq-panel').forEach(function (p) {
+        p.classList.remove('is-active');
+      });
+
+      btn.classList.add('is-active');
+      document.getElementById(targetId).classList.add('is-active');
+      placeBox(btn);
+    });
+  });
+
+  // Put the box in the right place on load and when the screen is resized
+  var active = document.querySelector('.vz-faq-q.is-active');
+  if (active) placeBox(active);
+
+  mobile.addEventListener('change', function () {
+    var current = document.querySelector('.vz-faq-q.is-active');
+    if (current) placeBox(current);
+  });
+})();
+// FAQs: questions appear line by line as the user scrolls
+(function () {
+  document.documentElement.classList.add('vz-js');
+
+  var items = document.querySelectorAll('.vz-faq-q');
+  if (!items.length) return;
+
+  function reveal() {
+    var vh = window.innerHeight;
+    var batch = 0;
+
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      if (el.classList.contains('is-visible')) continue;
+
+      var rect = el.getBoundingClientRect();
+      if (rect.top < vh * 0.9 && rect.bottom > 0) {
+        // Stagger questions that appear together
+        el.style.transitionDelay = (batch * 0.12) + 's';
+        el.classList.add('is-visible');
+        batch++;
+
+        // Clear the delay after it runs, so hover and click respond instantly
+        (function (node) {
+          setTimeout(function () { node.style.transitionDelay = ''; }, 1000);
+        })(el);
+      }
+    }
+
+    if (!document.querySelector('.vz-faq-q:not(.is-visible)')) {
+      window.removeEventListener('scroll', reveal);
+      window.removeEventListener('resize', reveal);
+    }
+  }
+
+  window.addEventListener('scroll', reveal, { passive: true });
+  window.addEventListener('resize', reveal);
+  reveal();
+})();

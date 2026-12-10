@@ -1,12 +1,11 @@
-/* =========================================================
-   VAZHIKATTI - MAIN STYLESHEET
-   ========================================================= */
+
 
 /* ---------- Variables ---------- */
 :root {
   --vz-ivory: #FAF6EE;
   --vz-ivory-light: #F2EDE1;
   --vz-sage: #a9c89d;
+  --vz-sage-light: #E6EDE2;
   --vz-sage-deep: #6B8569;
   --vz-forest: #1F3A2E;
   --vz-text: #2B3A33;
@@ -781,10 +780,227 @@ body {
   .vz-gallery-slider { width: var(--slide); }
   .vz-gallery-item { height: 260px; border-radius: 14px; }
 }
+/* ---------- FAQs: wide question list, square answer box ---------- */
+.vz-faq {
+  background: var(--vz-sage-light);
+}
 
+.vz-faq-layout {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+/* Question list: wider column, scrolls inside itself if long */
+.vz-faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 620px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.vz-faq-q {
+  text-align: left;
+  padding: 16px 20px;
+  background: #fff;
+  color: var(--vz-forest);
+  font-size: .95rem;
+  font-weight: 600;
+  line-height: 1.4;
+  border: 1px solid var(--vz-line);
+  border-left: 4px solid transparent;
+  border-radius: 10px;
+  transition: opacity .6s ease, transform .6s ease, border-color .3s ease, background .3s ease, color .3s ease;
+}
+
+/* Questions start hidden and appear line by line on scroll */
+.vz-js .vz-faq-q {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.vz-js .vz-faq-q.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.vz-faq-q:hover {
+  border-left-color: var(--vz-sage);
+  background: var(--vz-ivory);
+}
+
+/* Active question: sage outline with a solid left edge */
+.vz-faq-q.is-active {
+  border-color: var(--vz-sage);
+  border-left-color: var(--vz-sage-deep);
+  background: #fff;
+  box-shadow: 0 6px 18px rgba(31, 58, 46, .10);
+}
+
+/* Answer box: square on desktop, scrolls if the answer is long */
+.vz-faq-answer {
+  position: relative;
+  max-height: 620px;
+  overflow-y: auto;
+  aspect-ratio: auto; min-height: 320px;
+  max-height: none;
+  padding: var(--vz-card-pad);
+  background: #fff;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(31, 58, 46, .04) 0 1px, transparent 1px 12px),
+    repeating-linear-gradient(-45deg, rgba(31, 58, 46, .04) 0 1px, transparent 1px 12px);
+  border: 1px solid var(--vz-line);
+  border-radius: 18px;
+  box-shadow: 0 10px 30px rgba(31, 58, 46, .08);
+}
+
+.vz-faq-panel {
+  display: none;
+  color: var(--vz-text);
+  line-height: 1.8;
+  text-align: justify;
+}
+
+.vz-faq-panel.is-active {
+  display: block;
+  animation: vzFaqIn .5s ease-out;
+}
+
+.vz-faq-panel p + p {
+  margin-top: 14px;
+}
+
+/* Answer slides in from the right */
+@keyframes vzFaqIn {
+  from { opacity: 0; transform: translateX(40px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+/* Tablet and phone: stack the list above the answer box */
+@media (max-width: 991.98px) {
+  .vz-faq-layout { grid-template-columns: 1fr; }
+  .vz-faq-list { max-height: none; overflow: visible; padding-right: 0; }
+  .vz-faq-list .vz-faq-answer {
+    max-height: none;
+    overflow: visible;
+    margin-top: -2px;
+    margin-bottom: 4px;
+    border-top: 0;
+    border-radius: 0 0 12px 12px;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .vz-faq-q { font-size: .9rem; padding: 12px 14px; }
+  .vz-faq-answer { padding: 16px; }
+}
 /* ---------- Site-wide width: near full screen, equal side gaps ---------- */
 .container {
   max-width: 1800px;
   padding-left: 16px;
   padding-right: 16px;
+}
+/* ---------- Footer ---------- */
+.vz-footer {
+  background: var(--vz-forest);
+  color: var(--vz-ivory);
+  padding-top: var(--vz-section-y);
+}
+
+.vz-footer-logo {
+  height: 56px;
+  width: auto;
+  background: #fff;
+  padding: 6px 10px;
+  border-radius: 10px;
+}
+
+.vz-footer-desc {
+  color: rgba(250, 246, 238, .8);
+  line-height: 1.7;
+  margin-top: 16px;
+}
+
+.vz-footer-head {
+  color: var(--vz-sage);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin: 24px 0 12px;
+}
+
+.vz-footer-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.vz-footer-list li {
+  margin-bottom: 10px;
+  color: var(--vz-ivory);
+}
+
+.vz-footer-list a {
+  color: var(--vz-ivory);
+  text-decoration: none;
+  transition: color .3s ease;
+}
+
+.vz-footer-list a:hover {
+  color: var(--vz-sage);
+}
+
+.vz-footer-list i,
+.vz-footer-desc i {
+  color: var(--vz-sage);
+  margin-right: 10px;
+}
+
+.vz-footer-cols li {
+  margin-bottom: 8px;
+}
+
+.vz-social a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--vz-sage-deep);
+  color: #fff;
+  text-decoration: none;
+  transition: background .3s ease, color .3s ease;
+}
+
+.vz-social a:hover {
+  background: var(--vz-sage);
+  color: var(--vz-forest);
+}
+
+.vz-map {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+  border-radius: 14px;
+}
+
+.vz-footer-bottom {
+  margin-top: 48px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  text-align: center;
+  font-size: .9rem;
+  color: rgba(250, 246, 238, .7);
+}
+
+@media (max-width: 767.98px) {
+  .vz-footer { padding-top: var(--vz-section-y-m); }
+  .vz-map { height: 200px; }
 }
