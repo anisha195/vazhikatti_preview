@@ -1,31 +1,16 @@
-// Load the shared header and footer, then run code that depends on them
+// Highlight the current page in the header, and add the header shadow on scroll
 (function () {
-  function load(id, file) {
-    var el = document.getElementById(id);
-    if (!el) return Promise.resolve();
-    return fetch(file)
-      .then(function (r) { return r.text(); })
-      .then(function (html) { el.innerHTML = html; });
-  }
-
-  Promise.all([
-    load('site-header', 'partials/header.html'),
-    load('site-footer', 'partials/footer.html')
-  ]).then(function () {
-    // Highlight the link for the current page
-    var page = location.pathname.split('/').pop() || 'index.html';
-    document.querySelectorAll('#site-header .nav-link').forEach(function (a) {
-      if (a.getAttribute('href') === page) a.classList.add('active');
-    });
-
-    // Header shadow on scroll (runs only after the header exists)
-    var header = document.querySelector('.vz-header');
-    if (header) {
-      window.addEventListener('scroll', function () {
-        header.classList.toggle('is-scrolled', window.scrollY > 10);
-      }, { passive: true });
-    }
+  var page = location.pathname.split('/').pop() || 'index.html';
+  document.querySelectorAll('.vz-header .nav-link').forEach(function (a) {
+    if (a.getAttribute('href') === page) a.classList.add('active');
   });
+
+  var header = document.querySelector('.vz-header');
+  if (header) {
+    window.addEventListener('scroll', function () {
+      header.classList.toggle('is-scrolled', window.scrollY > 10);
+    }, { passive: true });
+  }
 })();
 // Header shadow on scroll
 $(function () {
